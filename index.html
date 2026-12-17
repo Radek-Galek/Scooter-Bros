@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Scooter Bros">
+<title>Scooter Bros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Baumans&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --mint: #63c595;
+    --mint-light: #7dd1a8;
+    --card: #1e1e20;
+    --card-2: #2a2a2d;
+    --text: #ffffff;
+    --muted: #c9c9cc;
+    --neon: #4fe0c8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: #000; }
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #app {
+    position: relative;
+    max-width: 480px;
+    height: 100dvh;
+    margin: 0 auto;
+    background: #000;
+    overflow: hidden;
+  }
+  .screen {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .screen.active { display: flex; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+
+  /* ---------- logo ---------- */
+  .logo {
+    font-family: Comfortaa, sans-serif;
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: 0.5px;
+    color: transparent;
+    -webkit-text-stroke: 2.4px #000;
+  }
+
+  /* ---------- splash (premium) ---------- */
+  #splash { background: linear-gradient(180deg, #05070a 0%, #000 55%, #050608 100%); overflow: hidden; }
+  #splash .arches { position: absolute; right: -4%; top: 6%; width: 92%; }
+  #splash .wrap {
+    position: absolute; left: 0; right: 0; top: 31%;
+    display: flex; flex-direction: column; align-items: center; z-index: 2;
+  }
+  .neon {
+    font-family: Baumans, Comfortaa, sans-serif; font-weight: 400; line-height: .9;
+    color: #000;
+    paint-order: stroke fill;
+    stroke-linejoin: round;
+    -webkit-text-stroke: .1em #5ff0aa;
+    filter: drop-shadow(0 0 2px rgba(95,240,170,.7)) drop-shadow(0 0 8px rgba(95,240,170,.3));
+  }
+  #splash .neon-svg {
+    width: 82%; max-width: 400px; overflow: visible;
+    filter: drop-shadow(0 0 2px rgba(95,240,170,.7)) drop-shadow(0 0 8px rgba(95,240,170,.3));
+  }
+  .premium-tag {
+    position: relative;
+    margin-top: 22px;
+    padding: 13px 0;
+    width: 84%;
+    text-align: center;
+    font-family: Inter, sans-serif; font-weight: 400;
+    font-size: clamp(17px, 5.2vw, 24px); letter-spacing: 1em; text-indent: 1em; color: #fff;
+  }
+  .premium-tag::before, .premium-tag::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 5px;
+    background:
+      linear-gradient(90deg, transparent, #c9a56a 18%, #f3dcae 50%, #c9a56a 82%, transparent) top / 100% 1.5px no-repeat,
+      linear-gradient(90deg, transparent, #8d7146 18%, #d8bd8a 50%, #8d7146 82%, transparent) bottom / 100% 1px no-repeat;
+  }
+  .premium-tag::before { top: 0; }
+  .premium-tag::after { bottom: 0; }
+
+  /* ---------- common ---------- */
+  .content { flex: 1; overflow-y: auto; padding: 0 20px 24px; }
+  .card {
+    background: var(--card);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 18px 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+  .card.selected { border-color: #fff; }
+  .card:active { filter: brightness(1.25); }
+
+  /* ---------- my vehicles ---------- */
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 56px 20px 16px;
+  }
+  .top h1 { font-size: 21px; font-weight: 700; }
+  .avatars { display: flex; }
+  .avatars span {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid #000;
+    background-size: cover;
+    display: block;
+  }
+  .avatars span + span { margin-left: -9px; }
+  .av1 { background: radial-gradient(circle at 50% 38%, #e0b48e 0 26%, transparent 27%), radial-gradient(circle at 50% 100%, #3c5a78 0 42%, transparent 43%), #7c8fa6; }
+  .av2 { background: radial-gradient(circle at 50% 40%, #f0c6a6 0 25%, transparent 26%), radial-gradient(circle at 50% 30%, #5a2f22 0 38%, transparent 39%), radial-gradient(circle at 50% 100%, #b2475b 0 42%, transparent 43%), #d9a1a8; }
+  .section { font-size: 15px; font-weight: 600; margin: 22px 0 12px; }
+  .vehicle { display: flex; align-items: center; gap: 18px; padding: 15px 14px; }
+  .vehicle .icon { position: relative; width: 26px; height: 26px; flex: none; }
+  .vehicle .icon svg.car { width: 26px; height: 26px; display: block; }
+  .vehicle .badge { position: absolute; right: -7px; top: -9px; width: 14px; height: 14px; }
+  .vehicle .name { font-size: 15px; font-weight: 600; }
+  .owned svg.car { fill: var(--mint); }
+  .garage svg.car { fill: #fff; }
+
+  /* ---------- detail ---------- */
+  .header {
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    background: #141415;
+    height: 60px;
+    margin-top: 30px;
+    margin-bottom: 18px;
+  }
+  .header h2 { font-size: 17px; font-weight: 700; }
+  .back {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer;
+  }
+  .back svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2.4; }
+  .row-title { display: flex; align-items: center; justify-content: space-between; }
+  .card h3 { font-size: 16px; font-weight: 700; }
+  .price { font-size: 20px; font-weight: 700; margin: 18px 0 8px; }
+  .desc { font-size: 14px; color: #e4e4e6; line-height: 1.45; }
+  .card .desc.small { font-size: 13px; margin-top: 10px; }
+  .buckme {
+    display: flex; align-items: center; gap: 8px;
+    background: #111; border: 1px solid #3a3a3d;
+    border-radius: 999px; padding: 3px 3px 3px 12px;
+    font-size: 13px; font-weight: 700;
+  }
+  .buckme i {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #5b3fd1; color: #fff;
+    display: grid; place-items: center;
+    font-style: italic; font-weight: 700; font-size: 14px; font-family: Georgia, serif;
+  }
+  .action { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; }
+  .action span { font-size: 14px; font-weight: 600; }
+  .round {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--mint); display: grid; place-items: center;
+  }
+  .round svg { width: 15px; height: 15px; fill: #0b0b0b; }
+  .credits { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+  .credits b {
+    font-family: Comfortaa, sans-serif; font-size: 22px; font-weight: 700;
+    color: transparent; -webkit-text-stroke: 1.4px var(--neon);
+  }
+
+  .spacer { flex: 1; }
+  .btn {
+    background: var(--card); border: 2px solid transparent;
+    border-radius: 10px; padding: 16px; margin-top: 12px;
+    font-size: 15px; font-weight: 600; cursor: pointer; text-align: left;
+    color: #fff; width: 100%; font-family: inherit;
+  }
+  .btn.selected { border-color: #fff; }
+  .btn:active { filter: brightness(1.3); }
+
+  /* ---------- rename modal ---------- */
+  .modal {
+    position: absolute; inset: 0; background: rgba(0,0,0,.7);
+    display: none; align-items: center; justify-content: center; z-index: 10; padding: 24px;
+  }
+  .modal.open { display: flex; }
+  .modal .box { background: var(--card); border-radius: 12px; padding: 20px; width: 100%; }
+  .modal h3 { font-size: 16px; margin-bottom: 14px; }
+  .modal input {
+    width: 100%; background: #000; border: 1px solid #444; border-radius: 8px;
+    padding: 12px; color: #fff; font-size: 15px; font-family: inherit; outline: none;
+  }
+  .modal input:focus { border-color: var(--mint); }
+  .modal .btns { display: flex; gap: 10px; margin-top: 8px; }
+  .modal .btn { text-align: center; }
+
+  .home-ind { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.85); z-index: 5; pointer-events: none; display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Splash -->
+  <section class="screen active" id="splash">
+    <svg class="arches" viewBox="0 0 300 720" preserveAspectRatio="xMaxYMin meet">
+      <defs>
+        <linearGradient id="archG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2e2e2c"/>
+          <stop offset=".6" stop-color="#1c1c1b"/>
+          <stop offset="1" stop-color="#0c0c0c"/>
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="url(#archG)" stroke-width="44">
+        <path d="M40 720 V250 A240 240 0 0 1 300 10"/>
+        <path d="M150 720 V270 A150 150 0 0 1 300 120"/>
+      </g>
+    </svg>
+    <div class="wrap">
+      <svg class="neon-svg" id="logoSvg" viewBox="0 0 330 190">
+        <g font-family="Baumans, Comfortaa, sans-serif" font-size="100" fill="#000" stroke="#5ff0aa" stroke-width="10" stroke-linejoin="round" paint-order="stroke fill">
+          <text x="5" y="82">scooter</text>
+          <text x="5" y="160">bros</text>
+        </g>
+      </svg>
+      <div class="premium-tag">PREMIUM</div>
+    </div>
+  </section>
+
+  <!-- My vehicles -->
+  <section class="screen" id="vehicles">
+    <div class="top">
+      <h1>My vehicles</h1>
+      <div class="avatars"><span class="av1"></span><span class="av2"></span></div>
+    </div>
+    <div class="content" id="vehicleList"></div>
+  </section>
+
+  <!-- Vehicle detail -->
+  <section class="screen" id="detail">
+    <div class="header">
+      <div class="back" id="backBtn"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <h2 id="detailName"></h2>
+    </div>
+    <div class="content">
+      <div class="card" id="requestCard">
+        <div class="row-title">
+          <h3>Request</h3>
+          <div class="buckme">BuckMe <i>b</i></div>
+        </div>
+        <div class="price" id="price"></div>
+        <div class="desc" id="priceDesc"></div>
+      </div>
+
+      <div class="card" id="freeCard">
+        <div class="row-title">
+          <h3>Free</h3>
+          <div class="credits"><span id="creditCount">5 / 5</span><b>S</b></div>
+        </div>
+        <div class="desc small">Credits reset daily.</div>
+      </div>
+
+      <div class="card action" id="destBtn">
+        <span>Set as destination</span>
+        <div class="round"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg></div>
+      </div>
+      <div class="card action" id="renameBtn">
+        <span>Rename</span>
+        <div class="round"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rename modal -->
+  <div class="modal" id="renameModal">
+    <div class="box">
+      <h3>Rename</h3>
+      <input id="renameInput" maxlength="32">
+      <div class="btns">
+        <button class="btn" id="renameCancel">Cancel</button>
+        <button class="btn selected" id="renameSave">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CAR = '<svg class="car" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>';
+const BADGE = '<svg class="badge" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="12" rx="2" fill="#63c595"/><path d="M7 10V7a5 5 0 0110 0v3" fill="none" stroke="#63c595" stroke-width="2.6"/></svg>';
+
+// ---- Vehicles: edit names here ----
+const DEFAULT_VEHICLES = [
+  { id: 'm3',     name: 'Übermacht E46 M3', owned: true,  distance: 269 },
+  { id: 'thrax',  name: 'Truffade Thrax',        owned: true,  distance: 214 },
+  { id: 'elegy',  name: 'Annis Elegy Retro',     owned: false, distance: 187 },
+  { id: 'banshee',name: 'Bravado Banshee',       owned: false, distance: 156 },
+  { id: 'infernus',name:'Pegassi Infernus',      owned: false, distance: 298 },
+];
+const BASE = 100;
+
+const CREDITS = 5;
+const KEY = 'scooterbros_v2';
+const today = () => new Date().toISOString().slice(0, 10);
+let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+  credits: CREDITS, day: today(), names: {}, active: 'm3',
+};
+if (state.day !== today()) { state.credits = CREDITS; state.day = today(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+save();
+
+const $ = id => document.getElementById(id);
+const nameOf = v => state.names[v.id] || v.name;
+let current = null;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+
+function renderList() {
+  const row = v => `
+    <div class="card vehicle ${v.owned ? 'owned' : 'garage'} ${state.active === v.id ? 'selected' : ''}" data-id="${v.id}">
+      <div class="icon">${CAR}${state.active === v.id ? BADGE : ''}</div>
+      <div class="name">${escapeHtml(nameOf(v))}</div>
+    </div>`;
+  $('vehicleList').innerHTML =
+    DEFAULT_VEHICLES.filter(v => v.owned).map(row).join('') +
+    '<div class="section">Garage</div>' +
+    DEFAULT_VEHICLES.filter(v => !v.owned).map(row).join('');
+  $('vehicleList').querySelectorAll('.vehicle').forEach(el =>
+    el.addEventListener('click', () => openDetail(el.dataset.id)));
+}
+
+function renderDetail() {
+  const v = current;
+  $('detailName').textContent = nameOf(v);
+  const total = BASE + v.distance;
+  const free = state.credits > 0;
+  $('price').textContent = free ? 'Free' : '$' + total;
+  $('priceDesc').textContent = `$${BASE} base rate, plus $${v.distance} for delivery distance.`;
+  $('creditCount').textContent = `${state.credits} / ${CREDITS}`;
+  $('requestCard').classList.toggle('selected', !free);
+  $('freeCard').classList.toggle('selected', free);
+}
+
+function openDetail(id) {
+  current = DEFAULT_VEHICLES.find(v => v.id === id);
+  renderDetail();
+  show('detail');
+}
+
+$('backBtn').onclick = () => { renderList(); show('vehicles'); };
+
+$('requestCard').onclick = () => {
+  if (state.credits > 0) state.credits--;
+  state.active = current.id;
+  save();
+  renderList();
+  show('vehicles');
+};
+
+$('destBtn').onclick = () => {
+  state.active = current.id; save();
+  renderList(); show('vehicles');
+};
+
+$('renameBtn').onclick = () => {
+  $('renameInput').value = nameOf(current);
+  $('renameModal').classList.add('open');
+  setTimeout(() => $('renameInput').focus(), 50);
+};
+$('renameCancel').onclick = () => $('renameModal').classList.remove('open');
+$('renameSave').onclick = () => {
+  const val = $('renameInput').value.trim();
+  if (val) { state.names[current.id] = val; save(); }
+  $('renameModal').classList.remove('open');
+  renderDetail();
+};
+$('renameInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('renameSave').click(); });
+
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Reset everything: add ?reset to the URL
+if (location.search.includes('reset')) { localStorage.removeItem(KEY); location.replace(location.pathname); }
+
+function fitLogo() {
+  const svg = $('logoSvg'), b = svg.querySelector('g').getBBox(), pad = 8;
+  svg.setAttribute('viewBox', `${b.x - pad} ${b.y - pad} ${b.width + pad * 2} ${b.height + pad * 2}`);
+}
+document.fonts.ready.then(fitLogo);
+
+renderList();
+setTimeout(() => show('vehicles'), 2200);
+</script>
+</body>
+</html>
