@@ -41,9 +41,9 @@
     -webkit-user-select: none;
   }
   #app {
-    position: relative;
+    position: fixed;
+    top: 0; bottom: 0; left: 0; right: 0;
     max-width: 480px;
-    height: 100dvh;
     margin: 0 auto;
     background: #000;
     overflow: hidden;
@@ -244,17 +244,17 @@
 
   <!-- Splash -->
   <section class="screen active" id="splash">
-    <svg class="arches" viewBox="0 0 300 720" preserveAspectRatio="xMaxYMin meet">
+    <svg class="arches" viewBox="0 0 300 1400" preserveAspectRatio="xMaxYMin meet">
       <defs>
-        <linearGradient id="archG" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="archG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900">
           <stop offset="0" stop-color="#2e2e2c"/>
-          <stop offset=".6" stop-color="#1c1c1b"/>
-          <stop offset="1" stop-color="#0c0c0c"/>
+          <stop offset=".6" stop-color="#222221"/>
+          <stop offset="1" stop-color="#1b1b1a"/>
         </linearGradient>
       </defs>
       <g fill="none" stroke="url(#archG)" stroke-width="44">
-        <path d="M40 720 V250 A240 240 0 0 1 300 10"/>
-        <path d="M150 720 V270 A150 150 0 0 1 300 120"/>
+        <path d="M40 1400 V250 A240 240 0 0 1 300 10"/>
+        <path d="M150 1400 V270 A150 150 0 0 1 300 120"/>
       </g>
     </svg>
     <div class="wrap">
