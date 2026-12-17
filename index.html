@@ -138,12 +138,19 @@
   .vehicle .name { font-size: 15px; font-weight: 600; }
   .owned svg.car { fill: var(--mint); }
   .garage svg.car { fill: #fff; }
-  .vehicle.blocked { cursor: default; opacity: .55; }
-  .vehicle.blocked:active { filter: none; }
-  .vehicle.blocked svg.car { fill: #8a8a8e; }
-  .vehicle.blocked .name { text-decoration: line-through; text-decoration-thickness: 2px; color: #b5b5b8; }
-  .vehicle .sub { font-size: 12px; color: #9a9a9e; margin-top: 3px; font-weight: 500; }
-  .vehicle .l-tag { position: absolute; right: -9px; top: -9px; font-size: 11px; font-weight: 700; color: #fff; }
+  .slot-x {
+    position: relative; height: 60px; padding: 0; cursor: default; overflow: hidden;
+    display: grid; place-items: center;
+    border: 1.5px solid #48484c;
+  }
+  .slot-x:active { filter: none; }
+  .slot-x svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .slot-x svg.web { inset: 0 auto auto 0; height: 70%; width: auto; aspect-ratio: 1; }
+  .slot-x svg.web-br { inset: auto 0 0 auto; transform: rotate(180deg); }
+  .slot-x span {
+    position: relative; padding: 2px 10px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0; color: #fff; white-space: nowrap;
+  }
 
   /* ---------- detail ---------- */
   .header {
@@ -163,6 +170,7 @@
   .row-title { display: flex; align-items: center; justify-content: space-between; }
   .card h3 { font-size: 16px; font-weight: 700; }
   .price { font-size: 20px; font-weight: 700; margin: 18px 0 8px; }
+  .price .was { font-size: 15px; font-weight: 500; color: #8a8a8e; margin-left: 6px; }
   .desc { font-size: 14px; color: #e4e4e6; line-height: 1.45; }
   .card .desc.small { font-size: 13px; margin-top: 10px; }
   .buckme {
@@ -312,12 +320,12 @@ const BADGE = '<svg class="badge" viewBox="0 0 24 24"><rect x="3" y="10" width="
 // ---- Vehicles: edit names here ----
 const DEFAULT_VEHICLES = [
   { id: 'm3',     name: 'Übermacht E46 M3', owned: true,  distance: 269 },
-  { id: 'thrax',  name: 'Truffade Thrax',        owned: true,  distance: 214, lucia: true },
   { id: 'elegy',  name: 'Annis Elegy Retro',     owned: false, distance: 187 },
   { id: 'banshee',name: 'Bravado Banshee',       owned: false, distance: 156 },
   { id: 'infernus',name:'Pegassi Infernus',      owned: false, distance: 298 },
 ];
 const BASE = 100;
+const SLOT_TEXT = 'NO GIRLFRIEND DETECTED';
 
 const CREDITS = 5;
 const KEY = 'scooterbros_v2';
@@ -339,18 +347,21 @@ function show(id) {
 
 function renderList() {
   const row = v => `
-    <div class="card vehicle ${v.owned ? 'owned' : 'garage'} ${v.lucia ? 'blocked' : ''} ${state.active === v.id ? 'selected' : ''}" data-id="${v.id}">
-      <div class="icon">${CAR}${state.active === v.id ? BADGE : ''}${v.lucia ? '<span class="l-tag">L</span>' : ''}</div>
-      <div>
-        <div class="name">${escapeHtml(nameOf(v))}</div>
-        ${v.lucia ? '<div class="sub">Lucia\'s ride · unavailable, you\'re single</div>' : ''}
-      </div>
+    <div class="card vehicle ${v.owned ? 'owned' : 'garage'} ${state.active === v.id ? 'selected' : ''}" data-id="${v.id}">
+      <div class="icon">${CAR}${state.active === v.id ? BADGE : ''}</div>
+      <div class="name">${escapeHtml(nameOf(v))}</div>
     </div>`;
   $('vehicleList').innerHTML =
     DEFAULT_VEHICLES.filter(v => v.owned).map(row).join('') +
+    `<div class="card slot-x">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="100" x2="100" y2="0" stroke="#48484c" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+      <svg class="web" viewBox="0 0 70 70"><path d="M0 0L70.0 0.0M0 0L67.6 18.1M0 0L59.4 37.1M0 0L45.0 53.6M0 0L26.2 64.9M0 0L0.0 70.0M16.0 0.0Q13.5 1.8 15.5 4.1Q12.5 5.4 13.6 8.5Q10.3 8.9 10.3 12.3Q7.0 11.6 6.0 14.8Q2.6 13.3 0.0 16.0M30.0 0.0Q25.4 3.3 29.0 7.8Q23.4 10.2 25.4 15.9Q19.2 16.7 19.3 23.0Q13.1 21.8 11.2 27.8Q4.8 24.9 0.0 30.0M45.0 0.0Q38.0 5.0 43.5 11.6Q35.1 15.3 38.2 23.8Q28.8 25.1 28.9 34.5Q19.7 32.8 16.9 41.7Q7.2 37.3 0.0 45.0M60.0 0.0Q50.7 6.7 58.0 15.5Q46.8 20.3 50.9 31.8Q38.5 33.4 38.6 46.0Q26.2 43.7 22.5 55.6Q9.7 49.7 0.0 60.0" fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".8"/></svg>
+      <svg class="web web-br" viewBox="0 0 70 70"><path d="M0 0L70.0 0.0M0 0L67.6 18.1M0 0L59.4 37.1M0 0L45.0 53.6M0 0L26.2 64.9M0 0L0.0 70.0M16.0 0.0Q13.5 1.8 15.5 4.1Q12.5 5.4 13.6 8.5Q10.3 8.9 10.3 12.3Q7.0 11.6 6.0 14.8Q2.6 13.3 0.0 16.0M30.0 0.0Q25.4 3.3 29.0 7.8Q23.4 10.2 25.4 15.9Q19.2 16.7 19.3 23.0Q13.1 21.8 11.2 27.8Q4.8 24.9 0.0 30.0M45.0 0.0Q38.0 5.0 43.5 11.6Q35.1 15.3 38.2 23.8Q28.8 25.1 28.9 34.5Q19.7 32.8 16.9 41.7Q7.2 37.3 0.0 45.0M60.0 0.0Q50.7 6.7 58.0 15.5Q46.8 20.3 50.9 31.8Q38.5 33.4 38.6 46.0Q26.2 43.7 22.5 55.6Q9.7 49.7 0.0 60.0" fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".8"/></svg>
+      <span>${SLOT_TEXT}</span>
+    </div>` +
     '<div class="section">Garage</div>' +
     DEFAULT_VEHICLES.filter(v => !v.owned).map(row).join('');
-  $('vehicleList').querySelectorAll('.vehicle:not(.blocked)').forEach(el =>
+  $('vehicleList').querySelectorAll('.vehicle').forEach(el =>
     el.addEventListener('click', () => openDetail(el.dataset.id)));
 }
 
@@ -359,8 +370,10 @@ function renderDetail() {
   $('detailName').textContent = nameOf(v);
   const total = BASE + v.distance;
   const free = state.credits > 0;
-  $('price').textContent = free ? 'Free' : '$' + total;
-  $('priceDesc').textContent = `$${BASE} base rate, plus $${v.distance} for delivery distance.`;
+  $('price').innerHTML = free ? `Free <s class="was">$${total}</s>` : '$' + total;
+  $('priceDesc').textContent = free
+    ? `Covered by 1 of your free daily deliveries.`
+    : `$${BASE} base rate, plus $${v.distance} for delivery distance.`;
   $('creditCount').textContent = `${state.credits} / ${CREDITS}`;
   $('requestCard').classList.toggle('selected', !free);
   $('freeCard').classList.toggle('selected', free);
