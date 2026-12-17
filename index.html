@@ -13,6 +13,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Baumans&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  @font-face {
+    font-family: "Wox Striped";
+    src: url("fonts/wox-striped-triple.otf") format("opentype");
+    font-display: block;
+  }
   :root {
     --mint: #63c595;
     --mint-light: #7dd1a8;
@@ -133,6 +138,12 @@
   .vehicle .name { font-size: 15px; font-weight: 600; }
   .owned svg.car { fill: var(--mint); }
   .garage svg.car { fill: #fff; }
+  .vehicle.blocked { cursor: default; opacity: .55; }
+  .vehicle.blocked:active { filter: none; }
+  .vehicle.blocked svg.car { fill: #8a8a8e; }
+  .vehicle.blocked .name { text-decoration: line-through; text-decoration-thickness: 2px; color: #b5b5b8; }
+  .vehicle .sub { font-size: 12px; color: #9a9a9e; margin-top: 3px; font-weight: 500; }
+  .vehicle .l-tag { position: absolute; right: -9px; top: -9px; font-size: 11px; font-weight: 700; color: #fff; }
 
   /* ---------- detail ---------- */
   .header {
@@ -228,7 +239,7 @@
     </svg>
     <div class="wrap">
       <svg class="neon-svg" id="logoSvg" viewBox="0 0 330 190">
-        <g font-family="Baumans, Comfortaa, sans-serif" font-size="100" fill="#000" stroke="#5ff0aa" stroke-width="10" stroke-linejoin="round" paint-order="stroke fill">
+        <g font-family="Wox Striped, Baumans, sans-serif" font-size="100" fill="#5ff0aa">
           <text x="5" y="82">scooter</text>
           <text x="5" y="160">bros</text>
         </g>
@@ -241,7 +252,7 @@
   <section class="screen" id="vehicles">
     <div class="top">
       <h1>My vehicles</h1>
-      <div class="avatars"><span class="av1"></span><span class="av2"></span></div>
+      <div class="avatars"><span class="av1"></span></div>
     </div>
     <div class="content" id="vehicleList"></div>
   </section>
@@ -301,7 +312,7 @@ const BADGE = '<svg class="badge" viewBox="0 0 24 24"><rect x="3" y="10" width="
 // ---- Vehicles: edit names here ----
 const DEFAULT_VEHICLES = [
   { id: 'm3',     name: 'Übermacht E46 M3', owned: true,  distance: 269 },
-  { id: 'thrax',  name: 'Truffade Thrax',        owned: true,  distance: 214 },
+  { id: 'thrax',  name: 'Truffade Thrax',        owned: true,  distance: 214, lucia: true },
   { id: 'elegy',  name: 'Annis Elegy Retro',     owned: false, distance: 187 },
   { id: 'banshee',name: 'Bravado Banshee',       owned: false, distance: 156 },
   { id: 'infernus',name:'Pegassi Infernus',      owned: false, distance: 298 },
@@ -328,15 +339,18 @@ function show(id) {
 
 function renderList() {
   const row = v => `
-    <div class="card vehicle ${v.owned ? 'owned' : 'garage'} ${state.active === v.id ? 'selected' : ''}" data-id="${v.id}">
-      <div class="icon">${CAR}${state.active === v.id ? BADGE : ''}</div>
-      <div class="name">${escapeHtml(nameOf(v))}</div>
+    <div class="card vehicle ${v.owned ? 'owned' : 'garage'} ${v.lucia ? 'blocked' : ''} ${state.active === v.id ? 'selected' : ''}" data-id="${v.id}">
+      <div class="icon">${CAR}${state.active === v.id ? BADGE : ''}${v.lucia ? '<span class="l-tag">L</span>' : ''}</div>
+      <div>
+        <div class="name">${escapeHtml(nameOf(v))}</div>
+        ${v.lucia ? '<div class="sub">Lucia\'s ride · unavailable, you\'re single</div>' : ''}
+      </div>
     </div>`;
   $('vehicleList').innerHTML =
     DEFAULT_VEHICLES.filter(v => v.owned).map(row).join('') +
     '<div class="section">Garage</div>' +
     DEFAULT_VEHICLES.filter(v => !v.owned).map(row).join('');
-  $('vehicleList').querySelectorAll('.vehicle').forEach(el =>
+  $('vehicleList').querySelectorAll('.vehicle:not(.blocked)').forEach(el =>
     el.addEventListener('click', () => openDetail(el.dataset.id)));
 }
 
